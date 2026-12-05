@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-sch0718이 만든 Claude Code 플러그인 여섯 개를 한곳에 모은 마켓플레이스예요. 아래에서 무엇이 있는지, 어떤 상황에 쓰는지 보고 필요한 것만 설치하면 돼요.
+sch0718이 만든 Claude Code 플러그인 여덟 개를 한곳에 모은 마켓플레이스예요. 아래에서 무엇이 있는지, 어떤 상황에 쓰는지 보고 필요한 것만 설치하면 돼요.
 
 ## 설치
 
@@ -28,6 +28,7 @@ sch0718이 만든 Claude Code 플러그인 여섯 개를 한곳에 모은 마켓
 | [offline-doc-bundle](plugins/offline-doc-bundle) | 마크다운을 인터넷 없이 열리는 HTML·PDF 묶음으로 | 회의 자료를 메일로 보내거나 폐쇄망에 반입할 때 | `/plugin install offline-doc-bundle@sch0718-plugins` |
 | [architecture-motion](plugins/architecture-motion) | 구성 변화·요청 흐름·장애 전파를 움직이는 그림으로 | 재구성 전후 설명, 장애 회고 발표 | `/plugin install architecture-motion@sch0718-plugins` |
 | [story-video](plugins/story-video) | 이야기를 수집·고르기·구성·대본·낭독·낭독 검증·그림·자막 여덟 단계로 5~10분 영상이나 쇼츠로(빠른 쇼츠 전개, 실사풍·웹툰풍, 컷 분할·애니메이션 화면 포함) | 창작 이야기, 커뮤니티의 유명한 이야기를 영상으로 만들 때 | `/plugin install story-video@sch0718-plugins` |
+| [panel-motion](plugins/panel-motion) | 웹툰·컷씬 칸마다 동작 그림 4장을 그려 대사에 맞춰 움직이고, 영상으로도 구움 | 게임 컷씬이나 웹툰 그림에 입 맞춤·깜빡임·바람을 넣을 때 | `/plugin install panel-motion@sch0718-plugins` |
 
 ## 상황별로 고르기
 
@@ -43,6 +44,7 @@ sch0718이 만든 Claude Code 플러그인 여섯 개를 한곳에 모은 마켓
 | 마크다운 문서를 폐쇄망에서 그대로 열리게 보내야 해요 | offline-doc-bundle |
 | 서버 이전·이중화·장애 회고를 움직이는 그림으로 설명해야 해요 | architecture-motion |
 | 이야기 하나를 자막·음성이 들어간 짧은 영상으로 만들고 싶어요 | story-video |
+| 컷씬·웹툰의 정지 그림을 대사에 맞춰 살짝 움직이게 하거나 그걸 영상으로 뽑고 싶어요 | panel-motion |
 
 ## 플러그인 소개
 
@@ -102,6 +104,15 @@ Claude 데스크톱 앱 Code 탭의 세션을 같은 기기의 다른 계정으�
 - **이렇게 말해요:** 「재구성 전후를 움직이는 그림으로 보여 줘」, 「장애가 어떻게 번졌는지 모션 그래픽으로 만들어 줘」, 「포스트모템 발표용 애니메이션」
 - **알아둘 점:** MP4·GIF 변환은 하지 않아요. 영상이 필요하면 브라우저에서 재생하며 화면을 녹화해 주세요.
 - 자세히: [plugins/architecture-motion](plugins/architecture-motion)
+
+### panel-motion
+
+웹툰이나 게임 컷씬의 정지 그림(칸)마다 Codex로 **원본에서 작은 변화 하나만 준 그림 4장**을 그리고, 대사가 나오는 동안 입을 벌렸다 다물게 하거나 눈 깜빡임·바람·빛 변화를 정해진 시각에 넘겨요. 칸 해상도와 얼굴이 원본 그대로 남아요.
+
+- **할 수 있는 일:** 동작 지시문·넘김 순서 점검, Codex 동시 그리기(디스크 부족이면 기다림), 검수 시트, 잘못 나온 그림 다시 그리기·부분 붙여 넣기, 게임·웹 재생 자료(`live.json`, webp) 내보내기, 음성·한글 자막을 넣은 영상(세로·가로)과 휴대폰용 축소본
+- **이렇게 말해요:** 「컷씬 칸에 움직임 넣어줘」, 「이 장면들 입 맞춤 애니메이션으로」, 「동작 그림으로 영상 만들어줘」
+- **필요한 것:** Codex CLI, uv, 영상은 ffmpeg
+- 자세히: [plugins/panel-motion](plugins/panel-motion)
 
 ## 함께 쓰는 조합
 
