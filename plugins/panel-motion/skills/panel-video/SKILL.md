@@ -15,7 +15,7 @@ panel-motion 작업 폴더(`panels.json`, `frames/<id>/base.png·f1~f4.png`)를 
 <pm> check <작업>                                  # 넘김·대사 점검
 <pm> video <작업> --phone                           # 세로 1080×1920, 30fps → out/video.mp4·video.srt·video-phone.mp4
 <pm> video <작업> --size 1920x1080 --out <작업>/out/wide.mp4   # 가로
-<pm> video <작업> --only p03,p04 --fps 10           # 몇 칸만 빨리 미리 보기
+<pm> video <작업> --only p03,p04 --fps 10           # 몇 칸만 빨리 미리 보기 → out/video-part.mp4
 ```
 
 - **칸 길이:** `hold`와 「줄 시작 `t` + 줄 길이 `ms`와 음성 길이 중 긴 것」 중 큰 값에 `--gap`(기본 400ms)을 더한다. 칸은 끊김 없이 이어진다.

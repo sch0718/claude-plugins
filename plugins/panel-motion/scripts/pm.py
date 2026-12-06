@@ -89,11 +89,13 @@ def panel_ms(p, voice_ms=None, gap=0):
 
 def pick(seq, ms):
     """칸 시각 ms에 보일 두 그림(from, to)과 섞는 비율 k(0~1)."""
-    frm, to, k = 0, 0, 1.0
+    frm, to, k, pat, pfade = 0, 0, 1.0, 0, 0
     for frame, at, fade in seq:
         if at > ms:
             break
-        frm, to = (to if k >= 1 else frm), frame
+        # 앞 페이드가 이 항목 시작 전에 끝났으면 앞 그림에서, 아니면 그 전 그림에서 섞는다
+        frm, to = (to if pfade <= 0 or at - pat >= pfade else frm), frame
+        pat, pfade = at, fade
         k = 1.0 if fade <= 0 else min(1.0, (ms - at) / fade)
     if frm == to:
         k = 1.0
@@ -205,8 +207,26 @@ def reject(work, pid, n, tag):
     return dst
 
 
+def drawing(work):
+    """살아 있는 draw의 잠금이 있으면 True. 죽은 draw가 남긴 잠금은 지운다."""
+    lock = os.path.join(work, "logs", "draw.lock")
+    try:
+        pid = int(open(lock).read().strip())
+        os.kill(pid, 0)
+        return True
+    except (FileNotFoundError, ValueError, ProcessLookupError):
+        if os.path.exists(lock):
+            os.remove(lock)
+        return False
+    except PermissionError:
+        return True
+
+
 def cmd_draw(a):
     from PIL import Image
+    if not a.dry_run and drawing(a.work):
+        print("이 작업 폴더에서 draw가 이미 돌고 있습니다.")
+        return 1
     data = load(a.work)
     errors, _ = check(data, a.work)
     if errors:
@@ -243,9 +263,8 @@ def cmd_draw(a):
             if os.path.exists(f):
                 to_size(f, size)  # 지우지 않고 크기만 맞춘다(그리는 중 붙여 넣은 그림을 지우지 않게)
                 continue
-            txt = os.path.join(d, f"f{n}.txt")
-            if not os.path.exists(txt):
-                open(txt, "w", encoding="utf-8").write(prompt(data, p, n))
+            # 아직 없는 그림은 요청문을 panels.json에서 매번 새로 쓴다
+            open(os.path.join(d, f"f{n}.txt"), "w", encoding="utf-8").write(prompt(data, p, n))
             tasks.append((pid, n, size))
     print(f"그릴 그림 {len(tasks)}장" + (" (요청문만 씀)" if a.dry_run else f", 동시에 {a.workers}장"))
     if a.dry_run or not tasks:
@@ -291,7 +310,8 @@ def cmd_draw(a):
         with ThreadPoolExecutor(a.workers) as pool:
             list(pool.map(one, tasks))
     finally:
-        os.remove(lock)
+        if os.path.exists(lock):
+            os.remove(lock)
     if failed:
         print("못 그린 그림(다시 돌리면 이어서 그림):", ",".join(failed))
         return 1
@@ -366,7 +386,7 @@ def cmd_sheet(a):
 
 def cmd_paste(a):
     from PIL import Image, ImageDraw, ImageFilter
-    if os.path.exists(os.path.join(a.work, "logs", "draw.lock")):
+    if drawing(a.work):
         print("draw가 도는 중입니다. 끝난 뒤에 붙여 넣으세요.")
         return 1
     paths = frame_paths(a.work, a.id)
@@ -410,7 +430,7 @@ def cmd_export(a):
                     Image.open(path).convert("RGB").resize(size, Image.LANCZOS).save(dst, "WEBP", quality=a.quality, method=6)
                 frames.append(os.path.relpath(dst, a.work))
         out.append({"id": p["id"], "frames": frames, "seq": expand(p.get("seq", []))})
-    dst = os.path.join(a.work, "out", "live.json")
+    dst = os.path.join(a.work, "out", "live-part.json" if a.only else "live.json")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     json.dump({"panels": out}, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{len(out)}칸 → {dst}" + (f"\n그림 4장이 다 없어 뺀 칸: {','.join(skipped)}" if skipped else ""))
@@ -480,7 +500,7 @@ def cmd_video(a):
         size = (size[0] // 2 * 2, size[1] // 2 * 2)
     else:
         size = tuple(int(v) for v in a.size.lower().split("x"))
-    out = a.out or os.path.join(a.work, "out", "video.mp4")
+    out = a.out or os.path.join(a.work, "out", "video-part.mp4" if a.only else "video.mp4")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     tmp = out + ".tmp"
     os.makedirs(tmp, exist_ok=True)
@@ -533,7 +553,7 @@ def cmd_video(a):
         f0, f1 = round(start * a.fps / 1000), round((start + dur) * a.fps / 1000)
         for fi in range(f0, min(f1, n_frames)):
             ms_video = fi * 1000 / a.fps
-            frm, to, k = pick(seq, ms_video - start)
+            frm, to, k = pick(seq, max(0, ms_video - start))
             k = round(k, 2)
             sub = next((t for s, e, t in subs if s <= ms_video < e), None) if a.subs else None
             key = (frm, to, k, sub)

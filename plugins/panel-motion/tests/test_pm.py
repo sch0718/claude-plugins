@@ -37,6 +37,10 @@ class SeqTest(unittest.TestCase):
         self.assertEqual(pm.pick(seq, 250), (1, 2, 0.5))
         self.assertEqual(pm.pick(seq, 400), (1, 2, 1.0))
 
+    def test_pick_overlapping_fades_do_not_jump(self):
+        seq = [[0, 0, 0], [4, 1000, 1500], [2, 1800, 1000]]
+        self.assertEqual(pm.pick(seq, 2499)[0], pm.pick(seq, 2500)[0])
+
     def test_panel_ms_uses_longer_voice(self):
         p = panel()
         self.assertEqual(pm.panel_ms(p), 3000)
@@ -93,6 +97,12 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(pm.main(["draw", self.work, "--redo", "p01:2", "--dry-run"]), 0)
         self.assertFalse(os.path.exists(os.path.join(pm.panel_dir(self.work, "p01"), "f2.png")))
         self.assertTrue(os.path.exists(os.path.join(self.work, "rejected", "p01-f2-r1.png")))
+
+    def test_stale_lock_is_cleared(self):
+        os.makedirs(os.path.join(self.work, "logs"), exist_ok=True)
+        open(os.path.join(self.work, "logs", "draw.lock"), "w").write("999999")
+        self.assertFalse(pm.drawing(self.work))
+        self.assertFalse(os.path.exists(os.path.join(self.work, "logs", "draw.lock")))
 
     def test_paste_restores_region(self):
         self.assertEqual(pm.main(["paste", self.work, "p01", "1", "--box", "0,0,299,199", "--blur", "0"]), 0)
