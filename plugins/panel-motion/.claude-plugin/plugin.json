@@ -1,0 +1,10 @@
+{
+  "name": "panel-motion",
+  "version": "0.1.0",
+  "description": "웹툰·컷씬의 정지 그림(칸)마다 Codex로 작은 변화만 준 동작 그림 4장을 그리고, 대사 시각에 맞춘 입 맞춤·넘김 순서로 게임 재생 자료나 자막·음성이 들어간 영상을 만든다.",
+  "author": { "name": "sch0718" },
+  "homepage": "https://github.com/sch0718/claude-plugins",
+  "repository": "https://github.com/sch0718/claude-plugins",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "keywords": ["animation", "cutscene", "webtoon", "lip-sync", "codex", "video", "korean"]
+}
