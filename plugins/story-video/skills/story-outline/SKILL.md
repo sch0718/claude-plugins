@@ -23,8 +23,8 @@ description: 고른 이야기(수집 후보 파일)나 창작 로그라인으로
 6. **인물** `characters[]`: `id`, `name`, `look`(영어, 나이대·머리 모양과 색·옷 색·안경 같은 소품까지 구체적으로. 모든 장면 그림 요청에 같은 문장이 들어간다).
 7. 사용자에게 비트·장면 목록·그림 장수·facts를 보여 주고 고친다.
 
-게임 컷씬식이면 시간표를 만들기 전에 `style` 객체와 장면별 `fx`·`sfx`·`anim`을 정한다. 형식은 `story-visual`의 「게임 컷씬식」을 따른다.
-motion 모드도 시간표를 만들기 전에 `style`과 장면별 `keys`를 정한다. 형식은 `story-visual`의 「자연스러운 움직임」을 따른다.
+게임 컷씬식이면 시간표를 만들기 전에 `style` 객체와 장면별 `fx`·`sfx`·`anim`을 정한다. 형식은 `story-visual-cutscene`을 따른다.
+motion 모드도 시간표를 만들기 전에 `style`과 장면별 `keys`를 정한다. 형식은 `story-visual-motion`을 따른다.
 
 ## 쇼츠 빠른 전개
 

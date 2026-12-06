@@ -1,6 +1,6 @@
 # story-video
 
-이야기를 5~10분 영상으로 만드는 Claude Code 플러그인(마켓플레이스 `sch0718/claude-plugins`의 `plugins/story-video`, PolyForm Noncommercial). 스킬 아홉 개(순서표 `story-video`와 단계 스킬 여덟 개)는 `skills/`, 공용 스크립트는 `scripts/`, 예시는 `examples/mini/`(일러스트 방식)와 `examples/mini-cutscene/`(게임 컷씬식)에 있다.
+이야기를 5~10분 영상으로 만드는 Claude Code 플러그인(마켓플레이스 `sch0718/claude-plugins`의 `plugins/story-video`, PolyForm Noncommercial). 스킬 열한 개(순서표 `story-video`, 단계 스킬 여덟 개, 화면 방식별 `story-visual-cutscene`·`story-visual-motion`)는 `skills/`, 공용 스크립트는 `scripts/`, 예시는 `examples/mini/`(일러스트 방식)와 `examples/mini-cutscene/`(게임 컷씬식)에 있다.
 
 - 시험: `node --test 'scripts/test/*.test.mjs'`(시간표·자막·길이 계산만). 저장소 루트의 `python3 -m unittest discover -s tests`도 통과해야 한다.
 - 끝내기 전에 예시를 두 크기로 끝까지 렌더한다: `node scripts/build.mjs examples/mini all --provider say --no-phone [--format shorts]`, 그다음 `node scripts/check.mjs examples/mini [--format shorts] --frames 2,10,20`으로 뽑은 PNG를 본다. 그림이 없으면 단색 자리 그림으로 렌더된다. 낭독 검증은 `node scripts/voicecheck.mjs examples/mini --no-fix`. 게임 컷씬식은 `examples/mini-cutscene`을 같은 방법으로 두 크기 렌더하고, 애니메이션 장면 s02는 `art/<format>/anim/s02.png`에 2×2 자리 시트(ffmpeg 네 색)를 두면 칸이 바뀌는 것까지 볼 수 있다.
