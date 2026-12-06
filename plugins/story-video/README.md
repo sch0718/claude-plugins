@@ -29,7 +29,9 @@ Claude Code에서:
 | 4 | `story-script` | 해설·대사와 문장마다 연기 지시(`direction`)를 써요 |
 | 5 | `story-voice` | 문장을 낭독하고 시간표·자막 시각을 만들어요 |
 | 6 | `story-voice-check` | 음성 인식으로 받아 적어 대본과 대조하고, 잘못 읽은 문장을 다시 만들어요 |
-| 7 | `story-visual` | 그림 방식을 정하고 장면 그림을 그려 움직임 영상을 만들어요 |
+| 7 | `story-visual` | 그림 방식과 움직임 방식을 정하고 장면 그림을 그려 움직임 영상을 만들어요 |
+| 7 | `story-visual-cutscene` | 컷씬식: 컷 분할·애니메이션 시트·화면 효과·효과음 |
+| 7 | `story-visual-motion` | 실사 motion: 로컬 모델 실사 그림과 키프레임 전환 |
 | 8 | `story-finish` | 자막을 입히고 원본과 비교해 검토해요 |
 
 명령으로 직접 돌릴 수도 있어요(`<플러그인>`은 설치된 플러그인 폴더, `<에피소드>`는 `story.json`이 있는 폴더예요).
@@ -71,9 +73,13 @@ node scripts/build.mjs examples/mini-cutscene all --provider say --format shorts
 
 긴 이야기를 일반 쇼츠로 만들 때는 편당 2분 30초~3분으로 나누고, 한 편씩 끝까지 만들어요(`story-outline`).
 
+## 0.7.0에서 바뀐 것
+
+- 화면 스킬을 방식별로 나눴어요. 화풍 고르기·장면 그림·일반 움직임은 `story-visual`, 컷씬식은 `story-visual-cutscene`, 로컬 실사 키프레임은 `story-visual-motion`이 맡아요. 스크립트와 `story.json` 형식은 그대로예요.
+
 ## 0.6.0에서 바뀐 것
 
-- `art.mjs --engine local`로 디스크에 있는 모델을 써서 장면 그림을 그릴 수 있어요. 모델 설정은 [화면 스킬의 로컬 그림 엔진](skills/story-visual/SKILL.md)에 있어요.
+- `art.mjs --engine local`로 디스크에 있는 모델을 써서 장면 그림을 그릴 수 있어요. 모델 설정은 [실사 motion 스킬](skills/story-visual-motion/SKILL.md)에 있어요.
 - `style.mode: "motion"`은 장면 그림과 키프레임을 부드럽게 잇고 카메라를 천천히 움직여요. [모션 대본 예시](examples/mini-motion/story.json)처럼 설정하고, 장면 그림을 그린 뒤 `art.mjs ep --keys`로 키프레임을 만들어요.
 - 10분 세로는 `"format": "shorts"`와 `"pace": "normal"`을 쓰고, `check.mjs ep --min 540 --max 660`으로 점검해요. 시간표가 있으면 그 길이를 기준으로 삼아요.
 
