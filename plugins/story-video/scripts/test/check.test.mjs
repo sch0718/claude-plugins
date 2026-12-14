@@ -87,3 +87,14 @@ test('motion 대본의 키프레임 설정이 잘못되면 점검이 실패한�
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stdout, /대본이나 화면 형식.*s01.*keys/);
 });
+
+test('컷씬 쇼츠 자막이 최대 줄 수를 넘으면 잘림 문제로 알리고 두 줄 넘음은 한 줄로 묶는다', t => {
+  const { check } = episode(t, { style: { mode: 'cutscene' }, scenes: [{ id: 's01', beat: '기', lines: [
+    { who: 'narr', t: '사육사들은 밤새 코끼리 곁을 지키며 아무 말 없이 오래도록 기다리고 또 기다렸다.' },
+    { who: 'narr', t: '사육사들은 밤새 코끼리 곁을 말없이 지키며 기다렸다.' },
+  ] }] });
+  const result = check();
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /문제 · 잘림 · s01 1번 문장의 자막이 4줄이라 3줄 뒤가 「…」로 잘린다/);
+  assert.match(result.stdout, /자막이 2줄을 넘을 수 있는 문장 1개\(s01 2번 문장\)/);
+});

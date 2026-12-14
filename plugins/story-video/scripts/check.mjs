@@ -170,6 +170,7 @@ function main() {
     warn(`${label}가 ${minSec(min)}~${minSec(max)} 범위를 벗어났다.`);
   }
 
+  const longCaptions = [];
   for (const scene of storyScenes(story)) {
     if (scene.id !== 'recap') {
       if (!existsSync(artPath(ep, format, scene.id))) warn(`${scene.id} 그림이 없다.`);
@@ -177,9 +178,20 @@ function main() {
     }
     scene.lines.forEach(({ t }, index) => {
       const label = `${scene.id} ${index + 1}번 문장`;
-      if (wrapLines(t, subs.maxChars).length > subs.preferredLines) warn(`${label}의 자막이 ${subs.preferredLines}줄을 넘을 수 있다.`);
+      const lines = wrapLines(t, subs.maxChars).length;
+      // subs.py는 maxLines를 넘는 줄을 버리고 「…」를 붙인다. 경고에 묻히지 않게 문제로 따로 센다.
+      if (lines > subs.maxLines) {
+        problems++;
+        process.exitCode = 1;
+        console.log(`문제 · 잘림 · ${label}의 자막이 ${lines}줄이라 ${subs.maxLines}줄 뒤가 「…」로 잘린다(한 줄 ${subs.maxChars}자). 문장을 나눈다.`);
+      } else if (lines > subs.preferredLines) {
+        longCaptions.push(label);
+      }
       if ((t.match(/[.?!]+/g)?.length ?? 0) >= 2) warn(`${label}의 자막을 문장 단위로 나눈다.`);
     });
+  }
+  if (longCaptions.length) {
+    warn(`자막이 ${subs.preferredLines}줄을 넘을 수 있는 문장 ${longCaptions.length}개(${longCaptions.slice(0, 3).join(', ')}${longCaptions.length > 3 ? ' 등' : ''}).`);
   }
 
   try {
