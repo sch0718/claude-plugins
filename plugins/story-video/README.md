@@ -73,6 +73,10 @@ node scripts/build.mjs examples/mini-cutscene all --provider say --format shorts
 
 긴 이야기를 일반 쇼츠로 만들 때는 편당 2분 30초~3분으로 나누고, 한 편씩 끝까지 만들어요(`story-outline`).
 
+## 0.7.1에서 바뀐 것
+
+- `check.mjs`가 자막이 최대 줄 수(컷씬식 쇼츠는 한 줄 12자·세 줄)를 넘어 「…」로 잘리는 문장을 「문제 · 잘림」으로 장면·문장 번호와 함께 알리고, 종료 코드 1로 끝나요. 「두 줄을 넘을 수 있다」 경고는 개수 한 줄로 묶었어요.
+
 ## 0.7.0에서 바뀐 것
 
 - 화면 스킬을 방식별로 나눴어요. 화풍 고르기·장면 그림·일반 움직임은 `story-visual`, 컷씬식은 `story-visual-cutscene`, 로컬 실사 키프레임은 `story-visual-motion`이 맡아요. 스크립트와 `story.json` 형식은 그대로예요.
