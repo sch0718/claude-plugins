@@ -464,6 +464,7 @@ def _init(args, print_next: bool = True) -> tuple[int, Path | None]:
         adopt_on_both_pass=legacy["adopt_on_both_pass"],
         profile=record,
         claude_via=getattr(args, "claude_via", None) or CLAUDE_VIA_WORKFLOW,
+        ponytail=args.ponytail,
     )
     write_findings(s.round_dir(snap.run_dir, 1) / "findings.json", findings)
     s.save_ledger(snap.run_dir, ledger)
@@ -847,7 +848,8 @@ def _jobs(args) -> int:
     out = rd / "stage1-args.json"
     claude_cli = ledger.claude_via == CLAUDE_VIA_CLI
     claude_args, cli_args = split_job_args(
-        build_stage1_jobs(findings, cfg, wts, ledger.mode, assignment.build_workers(ledger), claude_cli), rd / "prompts", claude_cli)
+        build_stage1_jobs(findings, cfg, wts, ledger.mode, assignment.build_workers(ledger), claude_cli, ledger.ponytail),
+        rd / "prompts", claude_cli)
     s.write_json(out, claude_args)
     cli_out = rd / "stage1-cli-args.json"
     if cli_args["jobs"]:
@@ -2562,6 +2564,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--claude-via", choices=CLAUDE_VIA_CHOICES,
                        help="1단계 Claude 작업을 돌리는 방식(기본 workflow). cli: CF workers가 `claude -p`로 돌린다(Workflow 없이 go가 이어 간다)")
         p.add_argument("--severity", help="이번 실행에서 처리할 등급(쉼표 구분, 예: Critical,Warning). 나머지는 보류 후보")
+        p.add_argument("--ponytail", action="store_true",
+                       help="코드 작업자 프롬프트에 「가장 작은 완전한 변경」 규칙(ponytail)을 더한다. 문서 모드에는 쓰지 않는다")
         add_workers_args(p)
     p = add("init", cmd_init, run_dir=False, force=False)
     add_init_args(p)

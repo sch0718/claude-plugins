@@ -84,6 +84,7 @@ def build_prompt(item: dict, wt: Path, cfg: RepoConfig | None) -> str:
     values = {
         **jobs._finding_values(finding, "", wt),
         "verify_cmds": jobs._code_verify_cmds(cfg, wt, finding.location) if cfg else "(없음)",
+        "ponytail": "",
         "rules": solo_rules(),
         "commit_step": jobs._CLI_COMMIT_STEP,
     }

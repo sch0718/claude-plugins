@@ -275,6 +275,7 @@ def build_stage1_jobs(
     mode: Literal["code", "doc"],
     workers: dict | None = None,
     claude_cli: bool = False,
+    ponytail: bool = False,
 ) -> dict:
     if mode not in _MODE_NAMES:
         raise ValueError(f"알 수 없는 모드: {mode!r}")
@@ -284,6 +285,7 @@ def build_stage1_jobs(
             for role in ("a", "b"):
                 wt = wts[f.id][role]
                 values = {**_finding_values(f, role, wt), "verify_cmds": _code_verify_cmds(cfg, wt, f.location),
+                          "ponytail": _render("ponytail.md", {}) if ponytail else "",
                           **_write_values(workers, role, claude_cli)}
                 jobs.append(_job(f.id, role, _render("worker-code.md", values), workers, wt, writable=True))
             continue

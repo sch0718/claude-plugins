@@ -217,10 +217,11 @@ Claude·Cursor·`codex-doc` 결과는 형식이 같아 형식으로는 가릴 �
 
 아래 1~14는 `start`·`go`가 부르는 개별 명령이다. 한 단계만 다시 하거나 직접 진행할 때 쓴다.
 
-1. **init** — `CF init --source <종류> --input <결과 파일|PR 번호> [--doc <문서>…] [--dry-run] [--adopt-on-both-pass] [--max-rechecks N] [--severity Critical,Warning] [--profile <이름>] [--consent <codex,cursor|none>] [--reviewer auto|codex|cursor|claude] [--workers claude|external] [--cursor-model M] [--review-model M] [--review-effort E]`
+1. **init** — `CF init --source <종류> --input <결과 파일|PR 번호> [--doc <문서>…] [--dry-run] [--adopt-on-both-pass] [--max-rechecks N] [--severity Critical,Warning] [--ponytail] [--profile <이름>] [--consent <codex,cursor|none>] [--reviewer auto|codex|cursor|claude] [--workers claude|external] [--cursor-model M] [--review-model M] [--review-effort E]`
    - 출력의 `run_dir=<경로>`를 이후 모든 명령에 `--run-dir`로 준다. 「규모:」 줄에 회차당 에이전트 수가 나온다(외부 runner를 쓰면 Claude·Codex·Cursor 호출 수로 나뉘고, 프로필을 명시했으면 끝에 runner별 합계가 붙는다). `프로필:`·`참고:`·`덮음:`·`대체:`·`역할:`·`전송 동의:` 줄이 먼저 나온다(「역할 배정」). `--profile`·`--consent`는 「첫 검토」의 `CF review`에 준 것과 같은 값을 준다.
    - `--severity`로 고르지 않은 등급의 지적은 처리하지 않고 처음부터 보류 후보로 둔다. 나중에 「지금 반영」으로 고르면 `resume`이 회차를 연다. 등급은 검토자가 붙인 것을 그대로 쓴다(다시 매기지 않는다).
    - `--adopt-on-both-pass`(내장 `default`는 꺼짐, `claude-only`·`local`은 켠 채로 시작, 코드 모드만): 작업자 둘이 같은 판정(사실)에 둘 다 검증을 통과했는데 패치가 다르면, 판가름 대신 바뀐 줄이 적은 패치를 채택한다(같으면 a). 사유는 「둘 다 검증 통과: …」로 남고 보고서 합의 칸에 센다. 검증 명령이 하나도 안 돌았거나, 관련 테스트가 없어 테스트를 실제로 돌리지 못했거나, 한쪽 패치가 비었으면 판가름으로 간다. 보안 경로와 기존 테스트 변경은 채택하지 않고 판단 불가로 보낸다. 측정 전이라 사용자가 요청할 때만 붙인다.
+   - `--ponytail`(코드 모드만, 기본 꺼짐): 작업자 A·B 프롬프트에 ponytail(github.com/DietrichGebert/ponytail)의 「지적을 완전히 해소하는 가장 작은 변경」 규칙(`prompts/ponytail.md`: 호출처 확인 뒤 공유 코드에서 한 번 고치기, 기존 코드·표준 라이브러리 먼저, 요청 없는 추상화·옵션 금지, 단순하지 않은 논리엔 작은 테스트, 검증·오류 처리·보안은 줄이지 않기)을 더한다. 프롬프트에 넣으므로 Codex·Cursor 작업자에도 전달되고 ponytail 플러그인 설치 여부와 상관없다. 원장(`ponytail`)에 남아 재검토 회차에도 그대로 쓴다. 사용자가 「ponytail로」·「최소 변경으로」 고치라고 하거나 fanout brief가 붙이라고 할 때 쓴다. 문서 모드에서는 무시한다.
    - 종료 코드 4: 검증 설정 없음(위 「실행 전 확인」 2). 5: 결과 파일·프로필 설정을 해석하지 못함 — 출력된 줄을 사용자에게 보이고 멈춘다.
    - 「지적 0건 — 원문을 확인하라」가 나오면 출력된 원문 앞부분을 사용자에게 보이고 끝낸다.
 2. **jobs** — `CF jobs --run-dir <run_dir> --round N` → `round-N/stage1-args.json`. 기준선(수정 전 base 워크트리)에서 build·typecheck·lint 명령을 한 번 돌려 이미 실패하는 명령을 `round-N/baseline.json`에 적는다(판정에서 제외). `tests` 명령은 기준선에서 실패해도 제외하지 않는다(지적이 곧 실패하는 테스트면 수정이 통과시켜야 한다).

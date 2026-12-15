@@ -68,6 +68,13 @@ class ClaudeViaJobsTest(ClaudeViaTestBase):
         prompt = Path(jobs[0]["promptPath"]).read_text(encoding="utf-8")
         self.assertIn("커밋하지 않는다", prompt)
 
+    def test_ponytail_is_kept_in_ledger_and_reaches_worker_prompts(self):
+        self.init("--ponytail")
+        self.cli("jobs", "--run-dir", str(self.run_dir), "--round", "1")
+        self.assertTrue(self.ledger().ponytail)
+        self.assertTrue(all("## 수정 방식: ponytail" in Path(j["promptPath"]).read_text(encoding="utf-8")
+                            for j in self.read("stage1-args.json")["jobs"]))
+
     def test_jobs_force_can_switch_path_before_judge(self):
         self.init()
         self.cli("jobs", "--run-dir", str(self.run_dir), "--round", "1")
