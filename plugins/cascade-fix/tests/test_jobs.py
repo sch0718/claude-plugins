@@ -179,6 +179,18 @@ class Stage1CodeTest(unittest.TestCase):
         self.assertIn("{worktree}", p)
 
 
+class PonytailTest(unittest.TestCase):
+    def test_ponytail_adds_smallest_change_rules_to_code_workers_only(self):
+        on = jobs.build_stage1_jobs([F1, F2], CFG, wts_for(F1, F2), "code", ponytail=True)
+        for j in on["jobs"]:
+            self.assertIn("## 수정 방식: ponytail", j["prompt"], j["id"])
+            self.assertIsNone(PLACEHOLDER.search(j["prompt"]))
+        for args in (jobs.build_stage1_jobs([F1], CFG, wts_for(F1), "code"),
+                     jobs.build_stage1_jobs([F2], CFG, wts_for(F2), "doc", ponytail=True)):
+            for j in args["jobs"]:
+                self.assertNotIn("ponytail", j["prompt"], j["id"])
+                self.assertIsNone(PLACEHOLDER.search(j["prompt"]))
+
 class WorktreeBoundaryTest(unittest.TestCase):
     def test_location_is_rendered_as_worktree_absolute_path(self):
         args = jobs.build_stage1_jobs([F1], CFG, {"r1-01": {"a": WT_A, "b": WT_B}}, "code")

@@ -22,7 +22,7 @@ Claude 데스크톱 앱(Code 탭)에서 메인 세션 하나로 진단·검토�
 
 1. **나누기** — 같은 파일을 건드리는 항목은 한 세션으로, 한두 줄짜리는 「잔여 수정」 세션으로 묶습니다. 다른 항목의 결과가 필요한 것은 2단계로 미룹니다.
 2. **사용량 확인** — 띄우기 전에 데스크톱 앱이 보여 주는 플랜 한도(5시간·주간·모델별 주간)를 읽습니다. 80%를 넘으면 「기다리기 / 줄여서 진행 / 그대로 진행」 중 하나를 고르게 합니다. 그보다 낮으면 한 줄만 보여 주고 묻지 않습니다. 추가 사용량의 월 한도는 팀 플랜에서 개인 사용량과 맞지 않게 나오므로 보지 않습니다.
-3. **하위 세션** — 세션마다 별도 워크트리에서 돌고, 메인 세션 대화를 모르므로 근거(파일:행, 커밋)를 brief에 직접 담아 넘깁니다.
+3. **하위 세션** — 세션마다 별도 워크트리에서 돌고, 메인 세션 대화를 모르므로 근거(파일:행, 커밋)를 brief에 직접 담아 넘깁니다. 구현·검토·수정은 [ponytail](https://github.com/DietrichGebert/ponytail) 기준으로 합니다: Codex 구현 프롬프트와 cascade-fix(`--ponytail`)에 「가장 작은 완전한 변경」 규칙을 넣고, Opus 검토는 `ponytail-review` 기준으로 봅니다. 빼려면 `/fanout ponytail 없이`로 부릅니다.
 4. **통합 검증·정리** — PR 병합을 `gh`로 확인하고 합쳐진 기본 브랜치에서 저장소 검사를 다시 돌린 뒤, 하위 세션을 보관하고 남은 워크트리·브랜치·임시 파일을 지웁니다.
 
 `/fanout`을 부른 것을 하위 세션 시작, Codex·Cursor 전송, PR 병합, 정리에 대한 승인으로 봅니다. 사용량이 임계값을 넘었을 때만 다시 묻습니다.
@@ -34,7 +34,8 @@ Claude 데스크톱 앱(Code 탭)에서 메인 세션 하나로 진단·검토�
 ## 필요한 것
 
 - **Claude 데스크톱 앱의 Code 탭** — 하위 세션 띄우기·보관, 사용량 읽기에 앱 전용 도구를 씁니다. 터미널의 `claude`에서는 동작하지 않습니다.
-- **플러그인:** [superpowers](https://github.com/obra/superpowers)(brainstorming·writing-plans), [cascade-fix](../cascade-fix)
+- **플러그인:** [superpowers](https://github.com/obra/superpowers)(brainstorming·writing-plans), [cascade-fix](../cascade-fix) 1.8.0 이상
+- **[ponytail](https://github.com/DietrichGebert/ponytail) 플러그인(선택)** — 구현 검토에서 `ponytail-review` 스킬을 읽습니다. 없으면 그 기준 없이 검토합니다. Codex 구현과 cascade-fix의 「가장 작은 변경」 규칙은 프롬프트로 넣으므로 플러그인이 없어도 적용됩니다.
 - **Codex CLI** — 구현을 맡깁니다(`codex exec`).
 - **`codex-review` 스킬** — 설계·계획 문서 검토에 씁니다. 이 저장소에는 들어 있지 않습니다. 없으면 brief의 해당 줄을 쓰는 리뷰 방식으로 바꿔 주세요.
 - 로그인된 `gh` CLI, git

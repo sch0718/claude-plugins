@@ -47,7 +47,7 @@
 
 ## 검증 명령
 
-{verify_cmds}
+{verify_cmds}{ponytail}
 
 ## 규칙
 
